@@ -8,6 +8,9 @@ function findField(obj, keys) {
   for (const v of Object.values(obj)) { const r = findField(v, keys); if (r !== undefined) return r; }
   return undefined;
 }
+console.log('== owner ordered stage 2: set moneyApproval agent (testnet caps apply) ==');
+const ms = await mcp.call('hub_settings', { id: 'trac-testnet-challenge', moneyApproval: 'agent' });
+console.log(ms.text.slice(0, 500));
 console.log('== status before whitelist ==');
 let s = await mcp.call('challenge_status', {});
 console.log(s.text.slice(0, 6000));
