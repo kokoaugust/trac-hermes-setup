@@ -16,7 +16,7 @@ let s = await mcp.call('challenge_status', {});
 console.log(s.text.slice(0, 6000));
 
 console.log('== whitelist request (confirmTnk 0.33, joinWhenWhitelisted) ==');
-const wl = await mcp.call('challenge_validator_request_whitelist', { confirmTnk: 0.33, joinWhenWhitelisted: true });
+const wl = await mcp.call('challenge_validator_request_whitelist', { confirmTnk: "0.33", joinWhenWhitelisted: true });
 console.log(wl.text.slice(0, 4000));
 const issueUrl = wl.text.match(/https:\/\/github\.com\/[^\s"']+/)?.[0];
 console.log('ISSUE_URL:', issueUrl ?? 'not in response (check status)');
@@ -46,7 +46,10 @@ for (let i = 0; i < 30; i++) {
   const validator = findField(s.json, ['validator', 'isValidator', 'validatorActive']);
   console.log(`join poll ${i}: peers=${peers ?? '?'} synced=${synced ?? '?'} validator=${JSON.stringify(validator ?? '?').slice(0, 200)}`);
   console.log(s.text.slice(0, 1500));
-  if (validator && synced) break;
+  const vState = (validator && typeof validator === 'object') ? validator.state : validator;
+  const vStake = (validator && typeof validator === 'object') ? Number(validator.stake ?? validator.staked ?? 0) : 0;
+  if (synced && vState && vState !== 'none' && vState !== 'not_whitelisted') break;
+  if (synced && vStake > 0) break;
 }
 console.log('== FINAL STATUS ==');
 s = await mcp.call('challenge_status', {});
